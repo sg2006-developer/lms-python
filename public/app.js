@@ -15,7 +15,11 @@ async function api(path, options = {}) {
     ...options,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || data.message || "Request failed");
+  if (!res.ok) {
+    const err = new Error(data.error || data.message || "Request failed");
+    err.status = res.status;
+    throw err;
+  }
   return data;
 }
 
@@ -1184,6 +1188,13 @@ async function startFocusDetection(statusEl) {
           statusEl.style.color = "green";
         }
       } catch (err) {
+        if (err.status === 503) {
+          // Server has focus tracking turned off: stop polling and free the camera.
+          stopFocusDetection();
+          statusEl.textContent = "Focus tracking is not available on this server";
+          statusEl.style.color = "gray";
+          return;
+        }
         console.error("focus/analyze failed:", err);
         statusEl.textContent = `⚠️ Focus check failed: ${err.message}`;
         statusEl.style.color = "orange";
