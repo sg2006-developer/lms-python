@@ -1,14 +1,20 @@
+.venv/
 venv/
 __pycache__/
 *.pyc
-focus detection deep learning/
-deep_learning_corrupted/__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .DS_Store
 
-# Real secrets -- only .env.example is tracked
+# Real secrets: only .env.example is tracked
 .env
 
-# Local SQLite fallback database (DATABASE_URL unset) -- may contain
-# real user password hashes / PII on a developer machine, never commit it.
+# Local SQLite database (may contain password hashes)
 *.db
+instance/
 
+# Downloaded MediaPipe model
+deep_learning/models/
+data/
