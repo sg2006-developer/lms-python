@@ -14,13 +14,17 @@ try:
 except:
     pass
 
+import sys
+from pathlib import Path
+
 import cv2
 import torch
 import streamlit as st
 import time
 
-from emotion_model import EmotionDetector
-from focus_utils import FocusDetector
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from deep_learning.emotion_model import EmotionDetector
+from deep_learning.focus_detector import FocusDetector, make_backend
 
 # 1. UI SETUP
 st.set_page_config(page_title="DAiSEE Live Monitor", page_icon="📹", layout="wide")
@@ -35,7 +39,7 @@ else:
 @st.cache_resource
 def load_emotion_detector():
     try:
-        return EmotionDetector()
+        return EmotionDetector(make_backend())
     except FileNotFoundError as e:
         st.error(str(e))
         st.stop()
@@ -44,7 +48,7 @@ emotion_detector = load_emotion_detector()
 
 @st.cache_resource
 def load_focus_detector():
-    return FocusDetector()
+    return FocusDetector(make_backend())
 
 focus_detector = load_focus_detector()
 
