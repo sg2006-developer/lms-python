@@ -1,0 +1,8 @@
+# Optional: better focus detection (MediaPipe FaceLandmarker + Eye Aspect Ratio)
+# and the C3D engagement model. Install torch from the CPU index on servers
+# without a GPU, otherwise pip pulls several GB of CUDA wheels:
+#   pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements-ml.txt
+-r requirements.txt
+mediapipe==1.5.0
+torch==2.16.0

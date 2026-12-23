@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false  # tests mock Ollama/C3D, so the large LFS files aren't needed
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Test
+        run: pytest --cov=lms --cov=deep_learning
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build core image
+        run: docker build -t learnova .
+      - name: Smoke test
+        run: |
+          docker run -d --name lms -p 5000:5000 -e SESSION_COOKIE_SECURE=false learnova
+          for i in $(seq 1 30); do curl -fs localhost:5000/healthz && break; sleep 1; done
+          curl -fs localhost:5000/readyz
+          curl -fs localhost:5000/api/courses

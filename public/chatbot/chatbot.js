@@ -44,9 +44,9 @@
         const c = document.createElement("div");
         c.className = "chat-source";
         if (s.video_link) {
-          c.innerHTML = `<strong>${sanitize(s.title)}</strong> <a href="${sanitize(s.video_link)}" target="_blank" style="margin-left:8px;color:#cfe9ff;text-decoration:none">▶</a> <span style="margin-left:6px;opacity:.9">${formatTime(s.start)}</span>`;
+          c.innerHTML = `<span style="opacity:.7">Video ${sanitize(s.number)}</span> <strong>${sanitize(s.title)}</strong> <a href="${sanitize(s.video_link)}" target="_blank" style="margin-left:8px;color:#cfe9ff;text-decoration:none">▶</a> <span style="margin-left:6px;opacity:.9;white-space:nowrap">${formatTime(s.start)}</span>`;
         } else {
-          c.innerHTML = `<strong>${sanitize(s.title)}</strong> <span style="margin-left:6px;opacity:.9">${formatTime(s.start)}</span>`;
+          c.innerHTML = `<span style="opacity:.7">Video ${sanitize(s.number)}</span> <strong>${sanitize(s.title)}</strong> <span style="margin-left:6px;opacity:.9;white-space:nowrap">${formatTime(s.start)}</span>`;
         }
         chips.appendChild(c);
       });
