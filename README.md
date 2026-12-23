@@ -2,7 +2,6 @@
 
 An AI-powered LMS. Learners ask questions in plain English and get pointed to the **exact course video and timestamp** (RAG over Whisper transcripts). While they watch, a webcam model checks whether they are **paying attention**.
 
-![CI](https://github.com/sg2006-developer/lms-python/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![Flask](https://img.shields.io/badge/flask-3.1-black)
 ![Ollama](https://img.shields.io/badge/LLM-Ollama%20bge--m3%20%2B%20llama3.2-purple)
@@ -174,6 +173,13 @@ make test     # 54 tests; Ollama, the RAG service and the vision detectors are m
 make lint     # ruff
 ```
 
+### Continuous integration
+The GitHub Actions workflow (ruff, pytest, Docker build + smoke test) is in `ci/github-actions.yml`. To turn it on, move it into place:
+```bash
+mkdir -p .github/workflows && git mv ci/github-actions.yml .github/workflows/ci.yml
+```
+It's kept outside `.github/workflows/` only because the token that pushed this branch couldn't write workflow files.
+
 ## Project structure
 
 ```
@@ -199,7 +205,7 @@ lms-python/
 ├── public/                 # SPA (index.html, app.js, chatbot/)
 ├── tests/                  # pytest
 ├── Dockerfile, docker-compose*.yml, Caddyfile, Makefile
-└── .github/workflows/ci.yml
+└── ci/github-actions.yml   # CI workflow (move to .github/workflows/)
 ```
 
 ## API reference
