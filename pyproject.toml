@@ -1,0 +1,29 @@
+[project]
+name = "learnova-lms"
+version = "2.0.0"
+description = "AI-powered LMS with RAG video search and webcam attention tracking"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+omit = ["deep_learning/c3d.py"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+# training/ holds the original research scripts (Colab/Windows), kept as-is.
+extend-exclude = [".venv", "training"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"lms/models.py" = ["N815"]
+"deep_learning/c3d.py" = ["E", "W", "UP", "I", "B", "F"]
+
+[tool.ruff.format]
+exclude = ["deep_learning/c3d.py"]
