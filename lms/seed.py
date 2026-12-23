@@ -7,8 +7,8 @@ real rows via the models in models.py:
 
 - 2 demo users (student@example.com / admin@example.com), with passwords
   hashed via werkzeug.security.generate_password_hash -- using the SAME
-  original demo passwords ("password" and "admin") so demo login still
-  works once the next agent wires app.py's auth against password_hash.
+  original demo passwords ("password" and "admin"). Skipped when
+  SEED_DEMO_USERS=false (the default in production).
 - Read-only course/module reference content: 3 video courses + 1 text
   course (see _course_seed_data() below for exactly how this content was
   derived from fake_db.py).
@@ -34,17 +34,17 @@ Intended usage (from app.py, after db.init_app(app) and db.create_all()):
 from __future__ import annotations
 
 import datetime
-from typing import Any, Dict, List
+from typing import Any
 
 from werkzeug.security import generate_password_hash
 
-from models import db, User, Course, Module, Announcement
+from .models import Announcement, Course, Module, User, db
 
 # ---------------------------------------------------------------------------
 # Demo users (verbatim from fake_db.py's `users` list, minus plaintext
 # passwords -- those are hashed below instead of stored as-is).
 # ---------------------------------------------------------------------------
-_DEMO_USERS: List[Dict[str, Any]] = [
+_DEMO_USERS: list[dict[str, Any]] = [
     {
         "name": "Student Demo",
         "email": "student@example.com",
@@ -66,13 +66,15 @@ def _seed_users() -> None:
     for u in _DEMO_USERS:
         if User.query.filter_by(email=u["email"]).first() is not None:
             continue  # already seeded
-        db.session.add(User(
-            name=u["name"],
-            email=u["email"],
-            password_hash=generate_password_hash(u["password"]),
-            role=u["role"],
-            interests=u["interests"],
-        ))
+        db.session.add(
+            User(
+                name=u["name"],
+                email=u["email"],
+                password_hash=generate_password_hash(u["password"]),
+                role=u["role"],
+                interests=u["interests"],
+            )
+        )
     try:
         db.session.commit()
     except Exception:
@@ -111,47 +113,51 @@ _VIDEO_FILENAMES = [
 ]
 
 
-def _course_seed_data() -> List[Dict[str, Any]]:
-    courses: List[Dict[str, Any]] = []
+def _course_seed_data() -> list[dict[str, Any]]:
+    courses: list[dict[str, Any]] = []
     next_course_id = 1
 
     for fname in _VIDEO_FILENAMES:
         basename = fname
         stem = basename.rsplit(".", 1)[0]
-        courses.append({
-            "id": next_course_id,
-            "title": f"Video Course {next_course_id} — {stem}",
-            "description": f"Imported video file: {basename}",
-            "category": "Web Development / Video",
-            "level": "Beginner",
-            "is_paid": False,
-            "estimated_hours": 0.5,
-            "media_type": "video",
-            "video_url": f"/static/videos/{basename}",
-            "modules": [
-                {"id": next_course_id * 100 + 1, "order_index": 1, "title": "Watch the video"},
-                {"id": next_course_id * 100 + 2, "order_index": 2, "title": "Quick quiz / notes"},
-            ],
-        })
+        courses.append(
+            {
+                "id": next_course_id,
+                "title": f"Video Course {next_course_id} — {stem}",
+                "description": f"Imported video file: {basename}",
+                "category": "Web Development / Video",
+                "level": "Beginner",
+                "is_paid": False,
+                "estimated_hours": 0.5,
+                "media_type": "video",
+                "video_url": f"/static/videos/{basename}",
+                "modules": [
+                    {"id": next_course_id * 100 + 1, "order_index": 1, "title": "Watch the video"},
+                    {"id": next_course_id * 100 + 2, "order_index": 2, "title": "Quick quiz / notes"},
+                ],
+            }
+        )
         next_course_id += 1
 
     # 4th course: the one text course (fake_db.py's "Python Basics for AI").
-    courses.append({
-        "id": next_course_id,
-        "title": "Python Basics for AI",
-        "description": "Refresh core Python concepts frequently used in AI and data projects.",
-        "category": "Programming",
-        "level": "Beginner",
-        "is_paid": False,
-        "estimated_hours": 4,
-        "media_type": "text",
-        "video_url": None,
-        "modules": [
-            {"id": next_course_id * 100 + 1, "order_index": 1, "title": "Variables & Data Types"},
-            {"id": next_course_id * 100 + 2, "order_index": 2, "title": "Control Flow"},
-            {"id": next_course_id * 100 + 3, "order_index": 3, "title": "Functions & Modules"},
-        ],
-    })
+    courses.append(
+        {
+            "id": next_course_id,
+            "title": "Python Basics for AI",
+            "description": "Refresh core Python concepts frequently used in AI and data projects.",
+            "category": "Programming",
+            "level": "Beginner",
+            "is_paid": False,
+            "estimated_hours": 4,
+            "media_type": "text",
+            "video_url": None,
+            "modules": [
+                {"id": next_course_id * 100 + 1, "order_index": 1, "title": "Variables & Data Types"},
+                {"id": next_course_id * 100 + 2, "order_index": 2, "title": "Control Flow"},
+                {"id": next_course_id * 100 + 3, "order_index": 3, "title": "Functions & Modules"},
+            ],
+        }
+    )
 
     return courses
 
@@ -173,11 +179,13 @@ def _seed_courses() -> None:
             video_url=c["video_url"],
         )
         for m in c["modules"]:
-            course.modules.append(Module(
-                id=m["id"],
-                order_index=m["order_index"],
-                title=m["title"],
-            ))
+            course.modules.append(
+                Module(
+                    id=m["id"],
+                    order_index=m["order_index"],
+                    title=m["title"],
+                )
+            )
         db.session.add(course)
 
     try:
@@ -193,14 +201,17 @@ def _seed_courses() -> None:
 # Announcements (verbatim from fake_db.py's `announcements` list).
 # ---------------------------------------------------------------------------
 
+
 def _seed_announcements() -> None:
     if Announcement.query.first() is not None:
         return  # already seeded
 
-    db.session.add(Announcement(
-        message="3 course videos are available in your Courses (demo).",
-        date=datetime.date.today(),
-    ))
+    db.session.add(
+        Announcement(
+            message="3 course videos are available in your Courses (demo).",
+            date=datetime.date.today(),
+        )
+    )
     try:
         db.session.commit()
     except Exception:
@@ -210,21 +221,13 @@ def _seed_announcements() -> None:
         db.session.rollback()
 
 
-def seed_all() -> None:
+def seed_all(demo_users: bool = True) -> None:
     """
     Populate demo users, reference courses/modules, and the demo
     announcement -- but only the pieces that are missing. Safe to call
     unconditionally on every app startup.
     """
-    _seed_users()
+    if demo_users:
+        _seed_users()
     _seed_courses()
     _seed_announcements()
-
-
-if __name__ == "__main__":
-    print(
-        "seed_courses.py defines seed_all(), meant to be called from "
-        "app.py inside a Flask app context after db.init_app(app) and "
-        "db.create_all() have run (see this module's docstring). It is "
-        "not meant to be executed standalone."
-    )

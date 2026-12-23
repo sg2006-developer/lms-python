@@ -76,6 +76,8 @@ import datetime
 
 from flask_sqlalchemy import SQLAlchemy
 
+from .timeutil import utcnow
+
 # Module-level, unbound SQLAlchemy instance. app.py is responsible for
 # calling db.init_app(app) (and db.create_all() inside an app context).
 db = SQLAlchemy()
@@ -89,8 +91,7 @@ class User(db.Model):
     email = db.Column(db.String(255), nullable=False, unique=True, index=True)
     # Replaces fake_db.py's plaintext "password" column. Populate via
     # werkzeug.security.generate_password_hash(...); verify via
-    # werkzeug.security.check_password_hash(...). Hashing is the next
-    # agent's job -- this column just needs to exist.
+    # werkzeug.security.check_password_hash(...) (see lms/routes/auth.py).
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(50), nullable=False, default="student")
     # JSON array of strings, e.g. ["Web Dev", "Video"]. See module
@@ -98,19 +99,27 @@ class User(db.Model):
     interests = db.Column(db.JSON, nullable=False, default=list)
 
     login_activity = db.relationship(
-        "LoginActivity", backref="user", cascade="all, delete-orphan",
+        "LoginActivity",
+        backref="user",
+        cascade="all, delete-orphan",
         order_by="LoginActivity.timestamp",
     )
     todos = db.relationship(
-        "Todo", backref="user", cascade="all, delete-orphan",
+        "Todo",
+        backref="user",
+        cascade="all, delete-orphan",
         order_by="Todo.position",
     )
     tasks = db.relationship(
-        "Task", backref="user", cascade="all, delete-orphan",
+        "Task",
+        backref="user",
+        cascade="all, delete-orphan",
         foreign_keys="Task.userId",
     )
     completions = db.relationship(
-        "ModuleCompletion", backref="user", cascade="all, delete-orphan",
+        "ModuleCompletion",
+        backref="user",
+        cascade="all, delete-orphan",
     )
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid only
@@ -124,7 +133,7 @@ class LoginActivity(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    timestamp = db.Column(db.DateTime, nullable=False, default=datetime.datetime.utcnow)
+    timestamp = db.Column(db.DateTime, nullable=False, default=utcnow)
 
 
 class Todo(db.Model):
@@ -167,7 +176,9 @@ class Course(db.Model):
     video_url = db.Column(db.String(500), nullable=True)
 
     modules = db.relationship(
-        "Module", backref="course", cascade="all, delete-orphan",
+        "Module",
+        backref="course",
+        cascade="all, delete-orphan",
         order_by="Module.order_index",
     )
 
@@ -214,15 +225,13 @@ class ModuleCompletion(db.Model):
     """
 
     __tablename__ = "module_completions"
-    __table_args__ = (
-        db.UniqueConstraint("user_id", "course_id", "module_id", name="uq_module_completion"),
-    )
+    __table_args__ = (db.UniqueConstraint("user_id", "course_id", "module_id", name="uq_module_completion"),)
 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     course_id = db.Column(db.Integer, db.ForeignKey("courses.id", ondelete="CASCADE"), nullable=False, index=True)
     module_id = db.Column(db.Integer, db.ForeignKey("modules.id", ondelete="CASCADE"), nullable=False, index=True)
-    completed_at = db.Column(db.DateTime, nullable=False, default=datetime.datetime.utcnow)
+    completed_at = db.Column(db.DateTime, nullable=False, default=utcnow)
 
     course = db.relationship("Course")
     module = db.relationship("Module")
